@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cuestionario Inicial — Valeria Sánchez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #FAF7F2;
+    --cream-dark: #F2EDE4;
+    --beige: #E8DFD0;
+    --beige-mid: #D4C8B5;
+    --tan: #C4A97D;
+    --tan-dark: #A8895A;
+    --brown: #6B5742;
+    --brown-dark: #3D2E22;
+    --text: #2E2218;
+    --text-mid: #5A4A3A;
+    --text-muted: #9A8A78;
+    --white: #FFFFFF;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--text); font-family: var(--sans); font-weight: 300; min-height: 100vh; }
+  .page-wrap { max-width: 640px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+  .site-header { text-align: center; padding: 3rem 1rem 2rem; }
+  .site-header::after { content: ''; display: block; width: 40px; height: 1px; background: var(--tan); margin: 1.5rem auto 0; }
+  .header-eyebrow { font-family: var(--sans); font-size: 10px; font-weight: 500; letter-spacing: 0.22em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 1rem; }
+  .header-title { font-family: var(--serif); font-size: clamp(26px, 5vw, 34px); font-weight: 300; color: var(--brown-dark); line-height: 1.2; margin-bottom: 0.3rem; }
+  .header-sub { font-family: var(--serif); font-size: 15px; font-style: italic; color: var(--text-muted); font-weight: 300; }
+  .welcome { background: var(--white); border: 1px solid var(--beige); border-radius: 10px; padding: 1.5rem 1.75rem; margin-bottom: 2.5rem; position: relative; }
+  .welcome::before { content: ''; position: absolute; left: 0; top: 1rem; bottom: 1rem; width: 2px; background: var(--tan); border-radius: 0 2px 2px 0; }
+  .welcome p { font-family: var(--serif); font-size: 15.5px; line-height: 1.8; color: var(--text-mid); font-style: italic; }
+  .form-section { margin-bottom: 2.25rem; background: var(--white); border: 1px solid var(--beige); border-radius: 10px; overflow: hidden; }
+  .section-head { display: flex; align-items: center; gap: 12px; padding: 1rem 1.5rem; background: var(--cream-dark); border-bottom: 1px solid var(--beige); }
+  .section-num { font-family: var(--serif); font-size: 12px; color: var(--tan); font-weight: 400; min-width: 18px; }
+  .section-name { font-family: var(--serif); font-size: 16px; font-weight: 500; color: var(--brown-dark); letter-spacing: 0.01em; }
+  .section-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1.1rem; }
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field-label { font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .field-input, .field-textarea { width: 100%; background: var(--cream); border: 1px solid var(--beige); border-radius: 6px; padding: 0.7rem 0.9rem; font-family: var(--sans); font-size: 14px; color: var(--text); font-weight: 300; outline: none; transition: border-color 0.2s, background 0.2s; -webkit-appearance: none; appearance: none; }
+  .field-input:focus, .field-textarea:focus { border-color: var(--tan); background: var(--white); box-shadow: 0 0 0 3px rgba(196,169,125,0.12); }
+  .field-input::placeholder, .field-textarea::placeholder { color: var(--beige-mid); font-style: italic; }
+  .field-textarea { resize: vertical; min-height: 80px; line-height: 1.65; }
+  .field-textarea.short { min-height: 64px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  .radio-wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .radio-label { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 13.5px; color: var(--text-mid); padding: 0.35rem 0; }
+  .radio-label input[type="radio"] { accent-color: var(--tan-dark); width: 15px; height: 15px; cursor: pointer; flex-shrink: 0; }
+  .actions { margin-top: 2rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 1rem 1.5rem; background: var(--brown-dark); color: var(--cream); font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; border: none; border-radius: 8px; cursor: pointer; transition: background 0.2s; }
+  .btn-primary:hover { background: var(--tan-dark); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-secondary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 0.85rem 1.5rem; background: transparent; color: var(--brown); font-family: var(--sans); font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; border: 1px solid var(--beige-mid); border-radius: 8px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .btn-secondary:hover { border-color: var(--tan); color: var(--tan-dark); }
+  .site-footer { text-align: center; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--beige); }
+  .site-footer p { font-family: var(--serif); font-size: 13px; color: var(--text-muted); font-style: italic; line-height: 1.7; }
+  .footer-name { font-size: 11px; font-family: var(--sans); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: var(--beige-mid); margin-top: 0.75rem; display: block; }
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } .section-body { padding: 1.25rem; } .welcome { padding: 1.25rem; } .site-header { padding: 2rem 0.5rem 1.5rem; } }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+  <header class="site-header">
+    <p class="header-eyebrow">Valeria Sánchez &nbsp;·&nbsp; Psicoterapeuta</p>
+    <h1 class="header-title">Cuestionario de inicio</h1>
+    <p class="header-sub">Atención psicológica online</p>
+  </header>
+
+  <div class="welcome">
+    <p>Gracias por dar este paso. Antes de nuestra primera sesión, me gustaría conocerte un poco mejor. Este formulario es confidencial y no tiene respuestas correctas o incorrectas — responde solo aquello con lo que te sientas cómodo/a.</p>
+  </div>
+
+  <form id="mainForm" novalidate>
+
+    <div class="form-section">
+      <div class="section-head"><span class="section-num">01</span><span class="section-name">Datos generales</span></div>
+      <div class="section-body">
+        <div class="field"><label class="field-label">Nombre completo</label><input class="field-input" type="text" id="nombre" placeholder="Tu nombre y apellidos" /></div>
+        <div class="grid-2">
+          <div class="field"><label class="field-label">Edad</label><input class="field-input" type="number" id="edad" placeholder="Ej. 28" /></div>
+          <div class="field"><label class="field-label">Fecha de nacimiento</label><input class="field-input" type="date" id="nacimiento" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="field-label">Número de contacto</label><input class="field-input" type="tel" id="telefono" placeholder="+51 9XX XXX XXX" /></div>
+          <div class="field"><label class="field-label">Correo electrónico</label><input class="field-input" type="email" id="email" placeholder="tucorreo@mail.com" /></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="field-label">Ocupación</label><input class="field-input" type="text" id="ocupacion" placeholder="Ej. Docente, diseñadora..." /></div>
+          <div class="field"><label class="field-label">Distrito / ciudad</label><input class="field-input" type="text" id="ciudad" placeholder="Ej. Miraflores, Lima" /></div>
+        </div>
+        <div class="field">
+          <label class="field-label">Estado civil</label>
+          <div class="radio-wrap">
+            <label class="radio-label"><input type="radio" name="estado" value="Soltera/o" /> Soltera/o</label>
+            <label class="radio-label"><input type="radio" name="estado" value="En relación" /> En relación</label>
+            <label class="radio-label"><input type="radio" name="estado" value="Casada/o" /> Casada/o</label>
+            <label class="radio-label"><input type="radio" name="estado" value="Separada/o" /> Separada/o</label>
+            <label class="radio-label"><input type="radio" name="estado" value="Otro" /> Otro</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><span class="section-num">02</span><span class="section-name">Motivo de consulta</span></div>
+      <div class="section-body">
+        <div class="field"><label class="field-label">¿Qué te motivó a iniciar este proceso?</label><textarea class="field-textarea" id="motivacion" placeholder="Puedes ser tan breve o detallado/a como desees..."></textarea></div>
+        <div class="field"><label class="field-label">¿Cuál es el principal motivo por el que buscas acompañamiento ahora?</label><textarea class="field-textarea" id="motivo_principal" placeholder="En tus propias palabras..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><span class="section-num">03</span><span class="section-name">Descripción del malestar actual</span></div>
+      <div class="section-body">
+        <div class="field"><label class="field-label">¿Desde cuándo sientes que esto está ocurriendo?</label><input class="field-input" type="text" id="desde_cuando" placeholder="Ej. Desde hace dos meses, desde el año pasado..." /></div>
+        <div class="field">
+          <label class="field-label">¿Con qué frecuencia suele ocurrir?</label>
+          <div class="radio-wrap">
+            <label class="radio-label"><input type="radio" name="frecuencia" value="Diariamente" /> Diariamente</label>
+            <label class="radio-label"><input type="radio" name="frecuencia" value="Varias veces a la semana" /> Varias veces a la semana</label>
+            <label class="radio-label"><input type="radio" name="frecuencia" value="Ocasionalmente" /> Ocasionalmente</label>
+            <label class="radio-label"><input type="radio" name="frecuencia" value="De forma variable" /> De forma variable</label>
+          </div>
+        </div>
+        <div class="field"><label class="field-label">¿Cómo impacta esto en tu vida actualmente?</label><textarea class="field-textarea" id="impacto" placeholder="Emocional, personal, laboral, relacional..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><span class="section-num">04</span><span class="section-name">Contexto familiar y relacional</span></div>
+      <div class="section-body">
+        <div class="field"><label class="field-label">¿Cómo describirías tu relación actual con tu familia?</label><textarea class="field-textarea short" id="familia" placeholder="Breve descripción..."></textarea></div>
+        <div class="field">
+          <label class="field-label">¿Sientes que cuentas con redes de apoyo emocional?</label>
+          <div class="radio-wrap">
+            <label class="radio-label"><input type="radio" name="apoyo" value="Sí, cuento con apoyo" /> Sí, cuento con apoyo</label>
+            <label class="radio-label"><input type="radio" name="apoyo" value="Parcialmente" /> Parcialmente</label>
+            <label class="radio-label"><input type="radio" name="apoyo" value="No tengo apoyo" /> Siento que no tengo apoyo</label>
+          </div>
+        </div>
+        <div class="field"><label class="field-label">¿Hay dificultades importantes en tus vínculos actuales?</label><textarea class="field-textarea short" id="vinculos" placeholder="Pareja, amistades, familia..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><span class="section-num">05</span><span class="section-name">Antecedentes de salud mental</span></div>
+      <div class="section-body">
+        <div class="field">
+          <label class="field-label">¿Has llevado terapia anteriormente?</label>
+          <div class="radio-wrap">
+            <label class="radio-label"><input type="radio" name="terapia_previa" value="Sí" /> Sí</label>
+            <label class="radio-label"><input type="radio" name="terapia_previa" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">¿Recibes actualmente atención psicológica o psiquiátrica?</label>
+          <div class="radio-wrap">
+            <label class="radio-label"><input type="radio" name="atencion_actual" value="Sí" /> Sí</label>
+            <label class="radio-label"><input type="radio" name="atencion_actual" value="No" /> No</label>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label class="field-label">¿Tomas medicación para salud mental?</label><input class="field-input" type="text" id="medicacion" placeholder="Nombre o 'ninguna'" /></div>
+          <div class="field"><label class="field-label">¿Diagnóstico previo relevante?</label><input class="field-input" type="text" id="diagnostico" placeholder="Si lo hay..." /></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-head"><span class="section-num">06</span><span class="section-name">Expectativas del proceso</span></div>
+      <div class="section-body">
+        <div class="field"><label class="field-label">¿Qué te gustaría trabajar o comprender durante este proceso?</label><textarea class="field-textarea" id="trabajar" placeholder="No hay respuesta incorrecta..."></textarea></div>
+        <div class="field"><label class="field-label">¿Qué esperas encontrar en terapia?</label><textarea class="field-textarea" id="expectativas" placeholder="Puede ser algo concreto o una sensación general..."></textarea></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="btnPDF" onclick="generarPDF()">↓ &nbsp; Descargar formulario en PDF</button>
+      <button type="button" class="btn-secondary" onclick="enviarWhatsApp()">Enviar resumen por WhatsApp</button>
+    </div>
+  </form>
+
+  <footer class="site-footer">
+    <p>La información que compartes es estrictamente confidencial y está protegida bajo la Ley N.° 29733 de Protección de Datos Personales.</p>
+    <span class="footer-name">Lic. Valeria Sánchez &nbsp;·&nbsp; TREC · ACT &nbsp;·&nbsp; Atención online</span>
+  </footer>
+</div>
+
+<script>
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+function getRadio(name) {
+  const sel = document.querySelector('input[name="' + name + '"]:checked');
+  return sel ? sel.value : '—';
+}
+
+function generarPDF() {
+  const btn = document.getElementById('btnPDF');
+  btn.disabled = true;
+  btn.textContent = 'Generando PDF...';
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    const W = 210;
+    const margin = 18;
+    const maxW = W - margin * 2;
+    let y = 0;
+
+    // Colors
+    const BROWN_DARK = [61, 46, 34];
+    const TAN = [196, 169, 125];
+    const TEXT_MID = [90, 74, 58];
+    const TEXT_MUTED = [154, 138, 120];
+    const CREAM = [250, 247, 242];
+    const BEIGE = [232, 223, 208];
+    const WHITE = [255, 255, 255];
+
+    function checkPage(needed) {
+      if (y + needed > 275) {
+        doc.addPage();
+        y = 20;
+      }
+    }
+
+    function drawHeader() {
+      // Cream background strip
+      doc.setFillColor(...CREAM);
+      doc.rect(0, 0, W, 52, 'F');
+      // Gold line
+      doc.setDrawColor(...TAN);
+      doc.setLineWidth(0.5);
+      doc.line(margin, 52, W - margin, 52);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...TEXT_MUTED);
+      doc.text('VALERIA SÁNCHEZ  ·  PSICOTERAPEUTA', W / 2, 16, { align: 'center' });
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      doc.setTextColor(...BROWN_DARK);
+      doc.text('Cuestionario de inicio', W / 2, 30, { align: 'center' });
+
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(10);
+      doc.setTextColor(...TEXT_MUTED);
+      doc.text('Atención psicológica online', W / 2, 39, { align: 'center' });
+
+      // Gold accent line
+      doc.setDrawColor(...TAN);
+      doc.setLineWidth(1);
+      doc.line(W/2 - 15, 44, W/2 + 15, 44);
+
+      y = 60;
+    }
+
+    function drawSectionTitle(num, title) {
+      checkPage(16);
+      doc.setFillColor(...CREAM);
+      doc.roundedRect(margin, y, maxW, 10, 2, 2, 'F');
+      doc.setDrawColor(...BEIGE);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(margin, y, maxW, 10, 2, 2, 'S');
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(...TAN);
+      doc.text(num, margin + 4, y + 6.5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(...BROWN_DARK);
+      doc.text(title, margin + 12, y + 6.5);
+      y += 14;
+    }
+
+    function drawField(label, value) {
+      const displayVal = value || '—';
+      const lines = doc.splitTextToSize(displayVal, maxW - 4);
+      const blockH = 7 + lines.length * 5 + 4;
+      checkPage(blockH + 8);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(...TEXT_MUTED);
+      doc.text(label.toUpperCase(), margin, y);
+      y += 4;
+
+      doc.setFillColor(...WHITE);
+      doc.setDrawColor(...BEIGE);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(margin, y, maxW, lines.length * 5 + 4, 1.5, 1.5, 'FD');
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(...TEXT_MID);
+      doc.text(lines, margin + 3, y + 5);
+      y += lines.length * 5 + 4 + 5;
+    }
+
+    function drawTwoFields(label1, val1, label2, val2) {
+      const halfW = (maxW - 5) / 2;
+      const v1 = val1 || '—';
+      const v2 = val2 || '—';
+      const lines1 = doc.splitTextToSize(v1, halfW - 4);
+      const lines2 = doc.splitTextToSize(v2, halfW - 4);
+      const maxLines = Math.max(lines1.length, lines2.length);
+      const blockH = maxLines * 5 + 4;
+      checkPage(blockH + 12);
+
+      // Label 1
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(...TEXT_MUTED);
+      doc.text(label1.toUpperCase(), margin, y);
+      // Label 2
+      doc.text(label2.toUpperCase(), margin + halfW + 5, y);
+      y += 4;
+
+      // Box 1
+      doc.setFillColor(...WHITE);
+      doc.setDrawColor(...BEIGE);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(margin, y, halfW, blockH, 1.5, 1.5, 'FD');
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(...TEXT_MID);
+      doc.text(lines1, margin + 3, y + 5);
+
+      // Box 2
+      doc.roundedRect(margin + halfW + 5, y, halfW, blockH, 1.5, 1.5, 'FD');
+      doc.text(lines2, margin + halfW + 8, y + 5);
+
+      y += blockH + 5;
+    }
+
+    function drawFooter(pageNum) {
+      doc.setDrawColor(...BEIGE);
+      doc.setLineWidth(0.3);
+      doc.line(margin, 285, W - margin, 285);
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(7);
+      doc.setTextColor(...TEXT_MUTED);
+      doc.text('La información contenida es estrictamente confidencial · Ley N.° 29733 · Valeria Sánchez · Psicoterapeuta TREC · ACT', W / 2, 290, { align: 'center' });
+    }
+
+    // ── BUILD PDF ──
+    drawHeader();
+
+    // Section 01
+    drawSectionTitle('01', 'Datos generales');
+    drawField('Nombre completo', getVal('nombre'));
+    drawTwoFields('Edad', getVal('edad'), 'Fecha de nacimiento', getVal('nacimiento'));
+    drawTwoFields('Número de contacto', getVal('telefono'), 'Correo electrónico', getVal('email'));
+    drawTwoFields('Ocupación', getVal('ocupacion'), 'Distrito / ciudad', getVal('ciudad'));
+    drawField('Estado civil', getRadio('estado'));
+
+    // Section 02
+    drawSectionTitle('02', 'Motivo de consulta');
+    drawField('¿Qué te motivó a iniciar este proceso?', getVal('motivacion'));
+    drawField('Principal motivo de consulta', getVal('motivo_principal'));
+
+    // Section 03
+    drawSectionTitle('03', 'Descripción del malestar actual');
+    drawField('¿Desde cuándo ocurre?', getVal('desde_cuando'));
+    drawField('Frecuencia', getRadio('frecuencia'));
+    drawField('Impacto en la vida actual', getVal('impacto'));
+
+    // Section 04
+    drawSectionTitle('04', 'Contexto familiar y relacional');
+    drawField('Relación actual con la familia', getVal('familia'));
+    drawField('Redes de apoyo emocional', getRadio('apoyo'));
+    drawField('Dificultades en vínculos actuales', getVal('vinculos'));
+
+    // Section 05
+    drawSectionTitle('05', 'Antecedentes de salud mental');
+    drawTwoFields('Terapia previa', getRadio('terapia_previa'), 'Atención actual', getRadio('atencion_actual'));
+    drawTwoFields('Medicación', getVal('medicacion'), 'Diagnóstico previo', getVal('diagnostico'));
+
+    // Section 06
+    drawSectionTitle('06', 'Expectativas del proceso');
+    drawField('¿Qué quieres trabajar?', getVal('trabajar'));
+    drawField('¿Qué esperas encontrar en terapia?', getVal('expectativas'));
+
+    // Footer on all pages
+    const totalPages = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= totalPages; i++) {
+      doc.setPage(i);
+      drawFooter(i);
+    }
+
+    const nombre = getVal('nombre') || 'paciente';
+    const fecha = new Date().toISOString().slice(0, 10);
+    doc.save('Cuestionario_Valeria_Sanchez_' + nombre.replace(/\s+/g, '_') + '_' + fecha + '.pdf');
+
+    btn.disabled = false;
+    btn.textContent = '↓   Descargar formulario en PDF';
+  } catch(e) {
+    console.error(e);
+    btn.disabled = false;
+    btn.textContent = '↓   Descargar formulario en PDF';
+    alert('Hubo un error al generar el PDF. Intenta de nuevo.');
+  }
+}
+
+function enviarWhatsApp() {
+  const nombre = getVal('nombre') || '(sin nombre)';
+  const edad = getVal('edad');
+  const email = getVal('email');
+  const motivo = getVal('motivo_principal');
+  const desde = getVal('desde_cuando');
+  const expectativas = getVal('expectativas');
+  const msg = 'Hola Valeria, completé mi cuestionario de inicio:\n\n*Nombre:* ' + nombre + '\n*Edad:* ' + edad + '\n*Correo:* ' + email + '\n*Motivo de consulta:* ' + motivo + '\n*Desde cuándo:* ' + desde + '\n*Expectativas:* ' + expectativas + '\n\n(Formulario completo adjunto en PDF)';
+  window.open('https://wa.me/51999999999?text=' + encodeURIComponent(msg), '_blank');
+}
+</script>
+</body>
+</html>
